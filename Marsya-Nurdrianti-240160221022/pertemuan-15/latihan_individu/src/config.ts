@@ -1,17 +1,17 @@
 import "dotenv/config";
 
-export type LogLevel = "info" | "warn" | "error" | "silent";
+export type LogLevel = "debug" | "info" | "warn" | "error" | "silent";
 
 export interface AppConfig {
   nodeEnv: string;
   port: number;
   databaseUrl: string;
   logLevel: LogLevel;
-  batasTutupMs: number;
+  shutdownTimeoutMs: number;
   corsOrigins: string[];
 }
 
-const VALID_LOG_LEVELS: readonly LogLevel[] = ["info", "warn", "error", "silent"];
+const VALID_LOG_LEVELS: readonly LogLevel[] = ["debug", "info", "warn", "error", "silent"];
 
 function isValidHttpOrigin(origin: string): boolean {
   try {
@@ -42,24 +42,21 @@ export function bacaKonfigurasi(env: NodeJS.ProcessEnv = process.env): AppConfig
   }
 
   // 3. LOG_LEVEL
-  const rawLogLevel = env.LOG_LEVEL ?? (isProduction ? "" : "info");
+  const rawLogLevel = (env.LOG_LEVEL ?? (isProduction ? "" : "info")).toLowerCase();
   if (!(VALID_LOG_LEVELS as readonly string[]).includes(rawLogLevel)) {
-    errors.push("LOG_LEVEL wajib salah satu dari: info, warn, error, silent");
+    errors.push("LOG_LEVEL wajib salah satu dari: debug, info, warn, error, silent");
   }
 
-  // 4. BATAS_TUTUP_MS (mendukung alias SHUTDOWN_TIMEOUT_MS)
-  const rawTimeout =
-    env.BATAS_TUTUP_MS ??
-    env.SHUTDOWN_TIMEOUT_MS ??
-    (isProduction ? "" : "10000");
+  // 4. SHUTDOWN_TIMEOUT_MS
+  const rawTimeout = env.SHUTDOWN_TIMEOUT_MS ?? (isProduction ? "" : "10000");
   const timeoutValue = Number(rawTimeout);
   if (
     !rawTimeout ||
     !Number.isInteger(timeoutValue) ||
-    timeoutValue < 1 ||
+    timeoutValue < 1000 ||
     timeoutValue > 120000
   ) {
-    errors.push("BATAS_TUTUP_MS wajib berupa bilangan bulat 1-120000");
+    errors.push("SHUTDOWN_TIMEOUT_MS wajib berupa bilangan bulat 1000-120000");
   }
 
   // 5. CORS_ORIGIN (daftar origin dipisahkan koma)
@@ -87,7 +84,7 @@ export function bacaKonfigurasi(env: NodeJS.ProcessEnv = process.env): AppConfig
     port: portValue,
     databaseUrl,
     logLevel: rawLogLevel as LogLevel,
-    batasTutupMs: timeoutValue,
+    shutdownTimeoutMs: timeoutValue,
     corsOrigins,
   };
 }

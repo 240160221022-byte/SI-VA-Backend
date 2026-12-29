@@ -20,13 +20,13 @@ function readDatabaseUrl(): string {
   return value || "file:./prisma/dev.db";
 }
 
-function readLogLevel(): "info" | "warn" | "error" | "silent" {
-  const value = process.env.LOG_LEVEL ?? (isProduction ? "" : "info");
-  if (!["info", "warn", "error", "silent"].includes(value)) {
-    errors.push("LOG_LEVEL wajib salah satu dari: info, warn, error, silent");
+function readLogLevel(): "debug" | "info" | "warn" | "error" | "silent" {
+  const value = (process.env.LOG_LEVEL ?? (isProduction ? "" : "info")).toLowerCase();
+  if (!["debug", "info", "warn", "error", "silent"].includes(value)) {
+    errors.push("LOG_LEVEL wajib salah satu dari: debug, info, warn, error, silent");
     return "info";
   }
-  return value as "info" | "warn" | "error" | "silent";
+  return value as "debug" | "info" | "warn" | "error" | "silent";
 }
 
 function readShutdownTimeout(): number {

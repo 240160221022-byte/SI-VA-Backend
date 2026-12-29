@@ -89,29 +89,37 @@ npm test
 
 Test membuat server Express sementara pada port acak, sehingga tidak perlu menjalankan `npm start` secara terpisah. Test terhubung ke database SQLite backend yang dikonfigurasi pada proyek.
 
-## Contoh keluaran test
+## Hasil pengujian aktual (`npm test` dua kali)
 
-Contoh bentuk keluaran saat seluruh kasus berhasil (angka waktu dan ID dapat berbeda):
+Dijalankan pada `2026-12-29` dengan Node.js `v24.15.0` menggunakan database SQLite sementara `pertemuan-12/tugas/prisma/p13-test-temp.db` (migrasi `20261102101455_init`, dihapus setelah pengujian):
 
+### Eksekusi 1
 ```text
-✔ positif: mengambil daftar dan menemukan data uji
-✔ negatif: menolak filter status yang tidak dikenal
-✔ negatif: menolak filter tanggal yang tidak valid
-✔ positif: mengambil detail berdasarkan ID yang tersedia
-✔ negatif: menolak ID dengan format bukan angka
-✔ negatif: mengembalikan 404 untuk ID yang tidak tersedia
-✔ positif: menerima payload absensi yang valid
-✔ negatif: menolak payload tanpa NIM
-✔ negatif: menolak status kehadiran di luar ketentuan
-✔ kontrak response: error validasi memiliki success=false, code, message, dan requestId
-✔ repeatability: dua permintaan filter identik menghasilkan daftar ID dan total yang sama
-
 ℹ tests 11
+ℹ suites 4
 ℹ pass 11
 ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 685.7618
 ```
 
-Keluaran di atas adalah **contoh format**, bukan hasil eksekusi aktual. Catat hasil aktual dari terminal setelah menjalankan `npm test`.
+### Eksekusi 2
+```text
+ℹ tests 11
+ℹ suites 4
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 715.196
+```
+
+Seluruh 11 test lulus pada kedua eksekusi (`GET /api/absensi`, `GET /api/absensi/:id`, `POST /api/absensi`, kontrak `requestId: "test-contract-001"`, dan repeatability).
+
+**Catatan Newman:** Koleksi dan environment Postman sudah tersedia di `postman/collections/Absensi-Test-Suite.postman_collection.json` dan `postman/environments/Absensi-Local.postman_environment.json`, namun CLI **Newman belum dijalankan** pada lingkungan ini.
 
 ## Catatan
 

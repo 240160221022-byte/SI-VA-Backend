@@ -3,7 +3,9 @@ import { app } from "./app.ts";
 import { prisma } from "./client.ts";
 import { log } from "./logger.ts";
 
-const server = app.listen(config.port, () => log("info", "server.started", { port: config.port }));
+const server = app.listen(config.port, () =>
+  log("info", "server.started", { port: config.port, logLevel: config.logLevel }),
+);
 let shuttingDown = false;
 
 async function gracefulShutdown(signal: string) {

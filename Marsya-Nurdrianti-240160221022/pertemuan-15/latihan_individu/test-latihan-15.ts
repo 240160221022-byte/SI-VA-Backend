@@ -61,7 +61,7 @@ async function main() {
     PORT: "3000",
     DATABASE_URL: "file:./prisma/dev.db",
     LOG_LEVEL: "info",
-    BATAS_TUTUP_MS: "10000",
+    SHUTDOWN_TIMEOUT_MS: "10000",
     CORS_ORIGIN: "http://localhost:3000, https://absensi.si-va.test",
   });
   record(
@@ -78,7 +78,7 @@ async function main() {
       PORT: "70000",
       DATABASE_URL: "file:./prisma/dev.db",
       LOG_LEVEL: "info",
-      BATAS_TUTUP_MS: "10000",
+      SHUTDOWN_TIMEOUT_MS: "10000",
       CORS_ORIGIN: "http://localhost:3000",
     });
   } catch (err) {
@@ -97,8 +97,8 @@ async function main() {
       NODE_ENV: "production",
       PORT: "70000",
       DATABASE_URL: "postgres://invalid",
-      LOG_LEVEL: "debug",
-      BATAS_TUTUP_MS: "0",
+      LOG_LEVEL: "verbose",
+      SHUTDOWN_TIMEOUT_MS: "0",
       CORS_ORIGIN: "bukan-url",
     });
   } catch (err) {
@@ -109,7 +109,7 @@ async function main() {
     multiErrMsg.includes("PORT") &&
       multiErrMsg.includes("DATABASE_URL") &&
       multiErrMsg.includes("LOG_LEVEL") &&
-      multiErrMsg.includes("BATAS_TUTUP_MS") &&
+      multiErrMsg.includes("SHUTDOWN_TIMEOUT_MS") &&
       multiErrMsg.includes("CORS_ORIGIN"),
     "5 error konfigurasi terdeteksi bersamaan"
   );
@@ -143,7 +143,7 @@ async function main() {
         PORT: "3000",
         DATABASE_URL: "file:./prisma/dev.db",
         LOG_LEVEL: "info",
-        BATAS_TUTUP_MS: "10000",
+        SHUTDOWN_TIMEOUT_MS: "10000",
         CORS_ORIGIN: "http://localhost:3000",
       },
       true

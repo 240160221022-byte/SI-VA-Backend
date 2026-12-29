@@ -508,7 +508,7 @@ Response error menggunakan bentuk berikut:
 
 ## Cara menjalankan project
 
-Pastikan menggunakan **Node.js 22.12 atau lebih baru**. Jalankan perintah dari folder project `tugas/240160221022-Marsya-Nurdrianti`.
+Pastikan menggunakan **Node.js 22.12 atau lebih baru**. Jalankan perintah dari folder project `Marsya-Nurdrianti-240160221022/pertemuan-14/tugas-dokumentasi-api`.
 
 ```bash
 npm install
@@ -540,17 +540,25 @@ Client pada `api-client.ts` akan: (1) mengambil dokumen `/openapi.json`; (2) mem
 
 Jika server menggunakan alamat/port berbeda, atur environment variable `BASE_URL`, contoh: `BASE_URL=http://localhost:3001 npm run client`.
 
-Contoh bentuk keluaran ketika server aktif (nilai `total` menyesuaikan isi database):
+## Hasil pengujian aktual (2026-12-29)
+
+Dijalankan dengan Node.js `v24.15.0`, Prisma `7.10.1`, dan database SQLite sementara `prisma/p14-test-temp.db` (migrasi `20261102101455_init`, dihapus setelah pengujian):
+
+- `npm run typecheck` → **PASS** (0 error TypeScript).
+- `node --experimental-strip-types test-api.ts` → **22/22 PASS**.
+- `node --experimental-strip-types test-persistence.ts` → **6/6 PASS**.
+- Kontrak error `GET /api/absensi/abc` (header `x-request-id: p14-req-check`) → **`400`**, header `x-request-id: p14-req-check`, body:
+  `{"success":false,"code":"VALIDATION_ERROR","message":"ID absensi harus berupa bilangan bulat positif","requestId":"p14-req-check"}`.
+- `GET /docs` → **`200 text/html; charset=utf-8`**.
+- Demo `api-client.ts` terhadap server lokal port `3414`:
 
 ```text
 ✓ Kontrak terbaca: Sistem Informasi Absensi Mahasiswa API v1.0.0
 ✓ GET /api/health: HTTP 200, schema response valid
 ✓ GET /api/absensi: HTTP 200, schema response valid
-Jumlah data absensi yang diterima: 3
+Jumlah data absensi yang diterima: 0
 Demo integrasi selesai: minimal dua request berhasil diperiksa berdasarkan kontrak OpenAPI.
 ```
-
-Contoh di atas merupakan ilustrasi format keluaran, bukan bukti eksekusi pada komputer pengumpul. Setelah menjalankan client, salin keluaran aktual ke catatan tugas/laporan.
 
 ## Pemeriksaan sebelum pengumpulan
 

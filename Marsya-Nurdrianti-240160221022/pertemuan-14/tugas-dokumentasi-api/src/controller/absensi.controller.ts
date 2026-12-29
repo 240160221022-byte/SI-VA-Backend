@@ -1,11 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
+import { validationError } from "../errors.ts";
 import {
   ambilSemuaAbsensi,
   ambilAbsensiById,
   tambahAbsensi,
   ubahAbsensi,
   hapusAbsensi,
-  NotFoundError,
   type CreateAbsensiDTO,
   type UpdateAbsensiDTO,
   type AbsensiFilter,
@@ -32,7 +32,7 @@ function validasiId(paramId: unknown): number | null {
 export async function getAllAbsensi(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) {
   try {
     const { nim, status, tanggal } = req.query;
@@ -40,33 +40,21 @@ export async function getAllAbsensi(
 
     if (nim !== undefined) {
       if (typeof nim !== "string" || nim.trim() === "") {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: "Parameter filter 'nim' harus berupa string yang tidak kosong",
-        });
+        throw validationError("Parameter filter 'nim' harus berupa string yang tidak kosong");
       }
       filters.nim = nim.trim();
     }
 
     if (status !== undefined) {
-      if (typeof status !== "string" || !STATUS_VALID.includes(status as any)) {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: `Parameter filter 'status' harus salah satu dari: ${STATUS_VALID.join(", ")}`,
-        });
+      if (typeof status !== "string" || !STATUS_VALID.includes(status as (typeof STATUS_VALID)[number])) {
+        throw validationError(`Parameter filter 'status' harus salah satu dari: ${STATUS_VALID.join(", ")}`);
       }
       filters.status = status;
     }
 
     if (tanggal !== undefined) {
       if (typeof tanggal !== "string" || isNaN(Date.parse(tanggal))) {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: "Parameter filter 'tanggal' harus berupa format tanggal yang valid (misal YYYY-MM-DD)",
-        });
+        throw validationError("Parameter filter 'tanggal' harus berupa format tanggal yang valid (misal YYYY-MM-DD)");
       }
       filters.tanggal = tanggal;
     }
@@ -87,16 +75,12 @@ export async function getAllAbsensi(
 export async function getAbsensiById(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) {
   try {
     const id = validasiId(req.params["id"]);
     if (id === null) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "ID absensi harus berupa bilangan bulat positif",
-      });
+      throw validationError("ID absensi harus berupa bilangan bulat positif");
     }
 
     const data = await ambilAbsensiById(id);
@@ -107,13 +91,6 @@ export async function getAbsensiById(
       data,
     });
   } catch (error) {
-    if (error instanceof NotFoundError) {
-      return res.status(404).json({
-        success: false,
-          code: "NOT_FOUND",
-        message: error.message,
-      });
-    }
     next(error);
   }
 }
@@ -121,83 +98,45 @@ export async function getAbsensiById(
 export async function postAbsensi(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) {
   try {
-    if (
-      !req.body ||
-      typeof req.body !== "object" ||
-      Array.isArray(req.body)
-    ) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "Request body harus berupa objek JSON yang valid",
-      });
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      throw validationError("Request body harus berupa objek JSON yang valid");
     }
 
-    // Periksa field yang tidak dikenal
     const unknownKeys = Object.keys(req.body).filter(
-      (k) => !ALLOWED_FIELDS.includes(k)
+      (k) => !ALLOWED_FIELDS.includes(k),
     );
     if (unknownKeys.length > 0) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: `Field tidak dikenal: ${unknownKeys.join(", ")}`,
-      });
+      throw validationError(`Field tidak dikenal: ${unknownKeys.join(", ")}`);
     }
 
     const { nim, namaMahasiswa, tanggal, waktuMasuk, status, keterangan } =
       req.body;
 
-    // Validasi field wajib
     if (typeof nim !== "string" || nim.trim() === "") {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "Field 'nim' wajib diisi berupa string",
-      });
+      throw validationError("Field 'nim' wajib diisi berupa string");
     }
 
     if (typeof namaMahasiswa !== "string" || namaMahasiswa.trim() === "") {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "Field 'namaMahasiswa' wajib diisi berupa string",
-      });
+      throw validationError("Field 'namaMahasiswa' wajib diisi berupa string");
     }
 
     if (typeof tanggal !== "string" || isNaN(Date.parse(tanggal))) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "Field 'tanggal' wajib diisi berupa tanggal yang valid (misal: 2026-11-02)",
-      });
+      throw validationError("Field 'tanggal' wajib diisi berupa tanggal yang valid (misal: 2026-11-02)");
     }
 
-    if (
-      typeof status !== "string" ||
-      !STATUS_VALID.includes(status as any)
-    ) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: `Field 'status' wajib salah satu dari: ${STATUS_VALID.join(", ")}`,
-      });
+    if (typeof status !== "string" || !STATUS_VALID.includes(status as (typeof STATUS_VALID)[number])) {
+      throw validationError(`Field 'status' wajib salah satu dari: ${STATUS_VALID.join(", ")}`);
     }
 
-    // Validasi field opsional
     if (
       waktuMasuk !== undefined &&
       waktuMasuk !== null &&
       (typeof waktuMasuk !== "string" || waktuMasuk.trim() === "")
     ) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "Field 'waktuMasuk' harus berupa string yang tidak kosong jika dikirim",
-      });
+      throw validationError("Field 'waktuMasuk' harus berupa string yang tidak kosong jika dikirim");
     }
 
     if (
@@ -205,11 +144,7 @@ export async function postAbsensi(
       keterangan !== null &&
       typeof keterangan !== "string"
     ) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "Field 'keterangan' harus berupa string jika dikirim",
-      });
+      throw validationError("Field 'keterangan' harus berupa string jika dikirim");
     }
 
     const payload: CreateAbsensiDTO = {
@@ -236,47 +171,26 @@ export async function postAbsensi(
 export async function patchAbsensi(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) {
   try {
     const id = validasiId(req.params["id"]);
     if (id === null) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "ID absensi harus berupa bilangan bulat positif",
-      });
+      throw validationError("ID absensi harus berupa bilangan bulat positif");
     }
 
-    if (
-      !req.body ||
-      typeof req.body !== "object" ||
-      Array.isArray(req.body)
-    ) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "Request body harus berupa objek JSON yang valid",
-      });
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      throw validationError("Request body harus berupa objek JSON yang valid");
     }
 
     const bodyKeys = Object.keys(req.body);
     if (bodyKeys.length === 0) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "Request body tidak boleh kosong. Minimal satu field harus disertakan untuk pembaruan",
-      });
+      throw validationError("Request body tidak boleh kosong. Minimal satu field harus disertakan untuk pembaruan");
     }
 
-    // Validasi field yang tidak dikenal
     const unknownKeys = bodyKeys.filter((k) => !ALLOWED_FIELDS.includes(k));
     if (unknownKeys.length > 0) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: `Field tidak dikenal: ${unknownKeys.join(", ")}`,
-      });
+      throw validationError(`Field tidak dikenal: ${unknownKeys.join(", ")}`);
     }
 
     const { nim, namaMahasiswa, tanggal, waktuMasuk, status, keterangan } =
@@ -285,47 +199,28 @@ export async function patchAbsensi(
 
     if (nim !== undefined) {
       if (typeof nim !== "string" || nim.trim() === "") {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: "Field 'nim' harus berupa string yang tidak kosong",
-        });
+        throw validationError("Field 'nim' harus berupa string yang tidak kosong");
       }
       payload.nim = nim.trim();
     }
 
     if (namaMahasiswa !== undefined) {
       if (typeof namaMahasiswa !== "string" || namaMahasiswa.trim() === "") {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: "Field 'namaMahasiswa' harus berupa string yang tidak kosong",
-        });
+        throw validationError("Field 'namaMahasiswa' harus berupa string yang tidak kosong");
       }
       payload.namaMahasiswa = namaMahasiswa.trim();
     }
 
     if (tanggal !== undefined) {
       if (typeof tanggal !== "string" || isNaN(Date.parse(tanggal))) {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: "Field 'tanggal' harus berupa tanggal yang valid",
-        });
+        throw validationError("Field 'tanggal' harus berupa tanggal yang valid");
       }
       payload.tanggal = new Date(tanggal);
     }
 
     if (status !== undefined) {
-      if (
-        typeof status !== "string" ||
-        !STATUS_VALID.includes(status as any)
-      ) {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: `Field 'status' harus salah satu dari: ${STATUS_VALID.join(", ")}`,
-        });
+      if (typeof status !== "string" || !STATUS_VALID.includes(status as (typeof STATUS_VALID)[number])) {
+        throw validationError(`Field 'status' harus salah satu dari: ${STATUS_VALID.join(", ")}`);
       }
       payload.status = status.trim();
     }
@@ -335,22 +230,14 @@ export async function patchAbsensi(
         waktuMasuk !== null &&
         (typeof waktuMasuk !== "string" || waktuMasuk.trim() === "")
       ) {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: "Field 'waktuMasuk' harus berupa string yang tidak kosong atau null",
-        });
+        throw validationError("Field 'waktuMasuk' harus berupa string yang tidak kosong atau null");
       }
       payload.waktuMasuk = waktuMasuk ? waktuMasuk.trim() : null;
     }
 
     if (keterangan !== undefined) {
       if (keterangan !== null && typeof keterangan !== "string") {
-        return res.status(400).json({
-          success: false,
-          code: "VALIDATION_ERROR",
-          message: "Field 'keterangan' harus berupa string atau null",
-        });
+        throw validationError("Field 'keterangan' harus berupa string atau null");
       }
       payload.keterangan = keterangan !== null ? keterangan.trim() : null;
     }
@@ -363,13 +250,6 @@ export async function patchAbsensi(
       data,
     });
   } catch (error) {
-    if (error instanceof NotFoundError) {
-      return res.status(404).json({
-        success: false,
-          code: "NOT_FOUND",
-        message: error.message,
-      });
-    }
     next(error);
   }
 }
@@ -377,30 +257,18 @@ export async function patchAbsensi(
 export async function deleteAbsensi(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) {
   try {
     const id = validasiId(req.params["id"]);
     if (id === null) {
-      return res.status(400).json({
-        success: false,
-          code: "VALIDATION_ERROR",
-        message: "ID absensi harus berupa bilangan bulat positif",
-      });
+      throw validationError("ID absensi harus berupa bilangan bulat positif");
     }
 
     await hapusAbsensi(id);
 
-    // 204 No Content tanpa response body
     return res.status(204).send();
   } catch (error) {
-    if (error instanceof NotFoundError) {
-      return res.status(404).json({
-        success: false,
-          code: "NOT_FOUND",
-        message: error.message,
-      });
-    }
     next(error);
   }
 }
@@ -414,4 +282,3 @@ export const absensiController = {
 };
 
 export default absensiController;
-

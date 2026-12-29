@@ -74,6 +74,36 @@ npm run client
 
 Skrip bukti latihan: `npm run latihan` atau `node --experimental-strip-types test-latihan-14.ts`.
 
+## Hasil Pengujian Aktual (2026-12-29)
+
+Dijalankan dengan Node.js `v24.15.0` setelah `npm ci` (`78 packages`):
+
+- `npm run typecheck` → **PASS** (0 error TypeScript).
+- `npm test` → **`tests 24, pass 24, fail 0, skipped 0`** (`488.1393ms`).
+- `npm run latihan` → **Exit `0`**: `Lulus: pemeriksaan latihan 1, 2, 3, 4, dan 6. Butir 5: jalankan client dua kali pada server aktif.`
+- `client.ts` dijalankan **dua kali** terhadap server lokal port `3014`:
+
+```text
+--- CLIENT RUN 1 ---
+1. Kontrak: OpenAPI 3.1.0, 5 path
+2. Kesehatan: status 200
+3. Buat buku: status 201
+4. Daftar buku: status 200
+5. Detail buku: status 200
+6. Validasi gagal: status 400, skema error sesuai
+7. Contoh skema benar: true
+8. Contoh skema salah: false
+--- CLIENT RUN 2 ---
+1. Kontrak: OpenAPI 3.1.0, 5 path
+2. Kesehatan: status 200
+3. Buat buku: status 201
+4. Daftar buku: status 200
+5. Detail buku: status 200
+6. Validasi gagal: status 400, skema error sesuai
+7. Contoh skema benar: true
+8. Contoh skema salah: false
+```
+
 ## Batasan
 
 Pemeriksa di `src/docs/skema.ts` hanya mencakup sebagian kata kunci JSON Schema. Kata kunci seperti `oneOf`, `pattern`, dan `format` tercantum pada dokumen tetapi tidak ikut diperiksa, sehingga hasil lulus tidak setara dengan validator OpenAPI penuh. Halaman `/docs` juga bukan Swagger UI; halaman ini dibentuk langsung dari dokumen supaya praktikum tetap berjalan tanpa paket tambahan. Swagger UI dapat memakai berkas JSON dari `/openapi.json` jika diperlukan pada mini project.

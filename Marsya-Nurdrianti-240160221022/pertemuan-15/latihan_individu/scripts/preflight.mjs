@@ -7,10 +7,8 @@ const production = process.env.NODE_ENV === "production";
 const port = process.env.PORT ?? (production ? "" : "3000");
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? (production ? "" : "file:./prisma/dev.db");
 const logLevel = process.env.LOG_LEVEL ?? (production ? "" : "info");
-const batasTutupRaw =
-  process.env.BATAS_TUTUP_MS ??
-  process.env.SHUTDOWN_TIMEOUT_MS ??
-  (production ? "" : "10000");
+const shutdownTimeoutRaw =
+  process.env.SHUTDOWN_TIMEOUT_MS ?? (production ? "" : "10000");
 const corsOriginRaw = process.env.CORS_ORIGIN ?? (production ? "" : "http://localhost:3000");
 
 if (production && !process.env.PORT) errors.push("PORT belum diisi pada mode production");
@@ -22,20 +20,20 @@ if (!databaseUrl) errors.push("DATABASE_URL belum diisi");
 else if (!databaseUrl.startsWith("file:")) errors.push("DATABASE_URL harus menggunakan SQLite (file:...)");
 
 if (production && !process.env.LOG_LEVEL) errors.push("LOG_LEVEL belum diisi pada mode production");
-if (!logLevel || !["info", "warn", "error", "silent"].includes(logLevel)) {
-  errors.push("LOG_LEVEL harus info, warn, error, atau silent");
+if (!logLevel || !["debug", "info", "warn", "error", "silent"].includes(logLevel)) {
+  errors.push("LOG_LEVEL harus debug, info, warn, error, atau silent");
 }
 
-if (production && !process.env.BATAS_TUTUP_MS && !process.env.SHUTDOWN_TIMEOUT_MS) {
-  errors.push("BATAS_TUTUP_MS belum diisi pada mode production");
+if (production && !process.env.SHUTDOWN_TIMEOUT_MS) {
+  errors.push("SHUTDOWN_TIMEOUT_MS belum diisi pada mode production");
 }
 if (
-  !batasTutupRaw ||
-  !Number.isInteger(Number(batasTutupRaw)) ||
-  Number(batasTutupRaw) < 1 ||
-  Number(batasTutupRaw) > 120000
+  !shutdownTimeoutRaw ||
+  !Number.isInteger(Number(shutdownTimeoutRaw)) ||
+  Number(shutdownTimeoutRaw) < 1000 ||
+  Number(shutdownTimeoutRaw) > 120000
 ) {
-  errors.push("BATAS_TUTUP_MS harus bilangan bulat 1-120000");
+  errors.push("SHUTDOWN_TIMEOUT_MS harus bilangan bulat 1000-120000");
 }
 
 const origins = corsOriginRaw

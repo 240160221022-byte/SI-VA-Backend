@@ -9,7 +9,7 @@ const server = app.listen(config.port, () =>
   log("info", "server.started", {
     port: config.port,
     nodeEnv: config.nodeEnv,
-    batasTutupMs: config.batasTutupMs,
+    shutdownTimeoutMs: config.shutdownTimeoutMs,
     corsOrigins: config.corsOrigins,
   })
 );
@@ -22,16 +22,16 @@ async function gracefulShutdown(signal: string) {
 
   log("warn", "server.shutdown.started", {
     signal,
-    batasTutupMs: config.batasTutupMs,
+    shutdownTimeoutMs: config.shutdownTimeoutMs,
   });
 
   const forceTimer = setTimeout(() => {
     log("error", "server.shutdown.timeout", {
-      batasTutupMs: config.batasTutupMs,
+      shutdownTimeoutMs: config.shutdownTimeoutMs,
       reason: "Request aktif belum selesai dalam batas waktu penutupan",
     });
     process.exit(1);
-  }, config.batasTutupMs);
+  }, config.shutdownTimeoutMs);
   forceTimer.unref();
 
   server.close(async (error?: Error) => {

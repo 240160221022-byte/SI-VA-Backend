@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-export type LogLevel = "info" | "warn" | "error" | "silent";
+export type LogLevel = "debug" | "info" | "warn" | "error" | "silent";
 
 export interface AppConfig {
   nodeEnv: string;
@@ -11,7 +11,7 @@ export interface AppConfig {
   corsOrigins: string[];
 }
 
-const VALID_LOG_LEVELS: readonly LogLevel[] = ["info", "warn", "error", "silent"];
+const VALID_LOG_LEVELS: readonly LogLevel[] = ["debug", "info", "warn", "error", "silent"];
 
 function isValidHttpOrigin(origin: string): boolean {
   try {
@@ -39,9 +39,9 @@ export function bacaKonfigurasi(env: NodeJS.ProcessEnv = process.env): AppConfig
     errors.push("DATABASE_URL harus menggunakan SQLite dengan awalan file:");
   }
 
-  const rawLogLevel = env.LOG_LEVEL ?? (isProduction ? "" : "info");
+  const rawLogLevel = (env.LOG_LEVEL ?? (isProduction ? "" : "info")).toLowerCase();
   if (!(VALID_LOG_LEVELS as readonly string[]).includes(rawLogLevel)) {
-    errors.push("LOG_LEVEL wajib salah satu dari: info, warn, error, silent");
+    errors.push("LOG_LEVEL wajib salah satu dari: debug, info, warn, error, silent");
   }
 
   const rawTimeout = env.SHUTDOWN_TIMEOUT_MS ?? (isProduction ? "" : "10000");
